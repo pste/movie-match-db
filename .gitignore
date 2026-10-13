@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.local
+# dati del Postgres di sviluppo (run-postgres.sh)
+private/
+*.log
+.vscode/
+.idea/
+.DS_Store
