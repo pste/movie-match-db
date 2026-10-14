@@ -5,7 +5,7 @@
 --
 -- Il genere scritto a mano, se c'e', diventa il primo elemento dell'array: non
 -- si perde. I film gia' in lista prendono i generi IMDb con lo script
--- movie-match-api/app/backfill_genres.py.
+-- di movie-match-api (npm run backfill-genres).
 ALTER TABLE movies ADD COLUMN genres varchar(40)[] NOT NULL DEFAULT '{}';
 -- **
 UPDATE movies SET genres = ARRAY[genre] WHERE genre IS NOT NULL;
