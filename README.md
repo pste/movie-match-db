@@ -8,7 +8,7 @@ Migrations dello schema PostgreSQL di movie-match, con db-migrate e file SQL.
 
 ```bash
 npm install
-cp .env.dist .env      # e valorizzare PG_PASSWORD
+cp .env.dist .env      # e valorizzare PG_PASSWORD_LOCAL (e PG_PASSWORD_PROD)
 ./run-postgres.sh      # container postgres:17.6 con volume in private/pgdata
 ```
 
@@ -38,14 +38,14 @@ Postgres di sviluppo (`run-postgres.sh`).
 # in un secondo terminale, resta in primo piano
 kubectl -n movie-match port-forward deployment/postgres 5433:5432
 
-# porta e password del secret movie-match-pgcreds sulla riga di comando
-PG_PORT=5433 PG_PASSWORD='<PGPASSWORD del secret>' node app.js -e local up
+node app.js -e prod check   # quali migration mancano
+node app.js -e prod up
 ```
 
-Le variabili passate così vincono su quelle di `.env` (dotenv non sovrascrive quelle già
-impostate), quindi `.env` resta puntato al Postgres di sviluppo e non si rischia di lanciare
-per sbaglio una migration sul cluster. Se nel secret `PGDATABASE` o `PGUSER` non sono
-`moviematch`, vanno passati allo stesso modo (`PG_DB=…`, `PG_USER=…`).
+L'ambiente `prod` di `database.json` usa le variabili `PG_*_PROD` di `.env` (porta 5433,
+password = `PGPASSWORD` del secret `movie-match-pgcreds`); `local` usa le `PG_*_LOCAL`. Se nel
+secret `PGDATABASE` o `PGUSER` non sono `moviematch`, vanno cambiati in `PG_DB_PROD` e
+`PG_USER_PROD`.
 
 ## Convenzioni SQL
 
@@ -61,11 +61,10 @@ La tabella di servizio delle migration si chiama `migrate_table` (forzata in `ap
 
 ![Schema del database](schema.svg)
 
-`schema.svg` si ridisegna da solo alla fine di ogni `up`/`down`/`reset` (non con
-`--dry-run`): `schema-diagram.js` legge tabelle, chiavi e indici dal catalogo del database su
-cui si è appena lanciata la migration e li passa a Graphviz, che va installato
-(`sudo apt install graphviz`). Se il disegno fallisce la migration resta valida, compare solo
-un avviso. A mano: `npm run diagram`. L'SVG va committato insieme alla migration.
+`schema.svg` si ridisegna con `npm run diagram` dopo aver applicato una migration (ambiente
+`local`; per un altro `npm run diagram -- -e prod`). `schema-diagram.js` legge tabelle, view,
+chiavi e indici dal catalogo del database e li passa a Graphviz, che va installato
+(`sudo apt install graphviz`). L'SVG va committato insieme alla migration.
 
 | Tabella | Contenuto |
 |---|---|

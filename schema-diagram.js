@@ -2,7 +2,8 @@
 //
 // Legge tabelle, colonne, chiavi e indici dal catalogo di Postgres (quindi
 // dal database vero, non dai file .sql) e li passa a Graphviz (`dot`).
-// app.js lo lancia da solo alla fine di ogni up/down; a mano: npm run diagram
+// Si lancia a mano dopo una migration: npm run diagram (ambiente local) o
+// npm run diagram -- -e prod
 
 const { execFileSync } = require('child_process');
 const path = require('path');
@@ -143,13 +144,16 @@ function buildDot(columns, constraints, indexes, viewSources) {
     return lines.join('\n');
 }
 
-async function generate() {
+// settings: la connessione di database.json gia' risolta da db-migrate
+// (config.getCurrent().settings), cosi' i nomi delle variabili d'ambiente
+// stanno solo in database.json
+async function generate(settings) {
     const client = new Client({
-        host: process.env.PG_HOST,
-        port: process.env.PG_PORT,
-        database: process.env.PG_DB,
-        user: process.env.PG_USER,
-        password: process.env.PG_PASSWORD,
+        host: settings.host,
+        port: settings.port,
+        database: settings.database,
+        user: settings.user,
+        password: settings.password,
     });
     await client.connect();
     try {
@@ -168,10 +172,13 @@ async function generate() {
 
 module.exports = { generate };
 
-// lanciato a mano
+// lanciato a mano: -e <ambiente> come per app.js, local se manca
 if (require.main === module) {
     require('dotenv').config({ path: ['.env.local', '.env'] });
-    generate().catch((err) => {
+    const envIndex = process.argv.indexOf('-e');
+    const env = (envIndex > 0) ? process.argv[envIndex + 1] : 'local';
+    const dbmig = require('db-migrate').getInstance(true, { env: env });
+    generate(dbmig.config.getCurrent().settings).catch((err) => {
         console.error(err.message);
         process.exitCode = 1;
     });

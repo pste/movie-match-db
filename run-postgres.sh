@@ -16,10 +16,10 @@ fi
 
 docker run -d \
   --name movie-match-pg \
-  -p "${PG_PORT:-5432}:5432" \
-  -e POSTGRES_DB="${PG_DB}" \
-  -e POSTGRES_USER="${PG_USER}" \
-  -e POSTGRES_PASSWORD="${PG_PASSWORD}" \
+  -p "${PG_PORT_LOCAL:-5432}:5432" \
+  -e POSTGRES_DB="${PG_DB_LOCAL}" \
+  -e POSTGRES_USER="${PG_USER_LOCAL}" \
+  -e POSTGRES_PASSWORD="${PG_PASSWORD_LOCAL}" \
   -v "$PWD/private/pgdata:/var/lib/postgresql/data" \
   postgres:17.6
 

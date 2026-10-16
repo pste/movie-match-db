@@ -1,11 +1,20 @@
 {
     "local": {
         "driver": "pg",
-        "host":     { "ENV": "PG_HOST" },
-        "port":     { "ENV": "PG_PORT" },
-        "database": { "ENV": "PG_DB" },
-        "user":     { "ENV": "PG_USER" },
-        "password": { "ENV": "PG_PASSWORD" },
+        "host":     { "ENV": "PG_HOST_LOCAL" },
+        "port":     { "ENV": "PG_PORT_LOCAL" },
+        "database": { "ENV": "PG_DB_LOCAL" },
+        "user":     { "ENV": "PG_USER_LOCAL" },
+        "password": { "ENV": "PG_PASSWORD_LOCAL" },
+        "schema": "public"
+    },
+    "prod": {
+        "driver": "pg",
+        "host":     { "ENV": "PG_HOST_PROD" },
+        "port":     { "ENV": "PG_PORT_PROD" },
+        "database": { "ENV": "PG_DB_PROD" },
+        "user":     { "ENV": "PG_USER_PROD" },
+        "password": { "ENV": "PG_PASSWORD_PROD" },
         "schema": "public"
     },
     "sql-file": true
