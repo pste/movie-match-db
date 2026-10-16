@@ -59,8 +59,17 @@ La tabella di servizio delle migration si chiama `migrate_table` (forzata in `ap
 
 ## Schema
 
+![Schema del database](schema.svg)
+
+`schema.svg` si ridisegna da solo alla fine di ogni `up`/`down`/`reset` (non con
+`--dry-run`): `schema-diagram.js` legge tabelle, chiavi e indici dal catalogo del database su
+cui si è appena lanciata la migration e li passa a Graphviz, che va installato
+(`sudo apt install graphviz`). Se il disegno fallisce la migration resta valida, compare solo
+un avviso. A mano: `npm run diagram`. L'SVG va committato insieme alla migration.
+
 | Tabella | Contenuto |
 |---|---|
 | `users` | solo nomi, unici senza distinzione di maiuscole |
 | `movies` | lista film; `user_id` = chi l'ha proposto (`ON DELETE RESTRICT`); `imdb_id` unico solo fra i da vedere (un film visto si può rimettere in lista come riga nuova); titolo, anno, locandina, regista e `genres` (array) presi da IMDb; note nostre; `watched` NULL = ancora da vedere (candidato all'estrazione) |
 | `picks` | storico delle estrazioni |
+| `draw_candidates` (view) | candidati all'estrazione equa: film da vedere con `user_watched` (film già visti del suo utente) e `weight` = `1 / (1 + user_watched)`; i filtri di genere e utente li aggiunge l'API, perché una view non prende parametri |
