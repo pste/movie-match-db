@@ -71,4 +71,5 @@ chiavi e indici dal catalogo del database e li passa a Graphviz, che va installa
 | `users` | solo nomi, unici senza distinzione di maiuscole |
 | `movies` | lista film; `user_id` = chi l'ha proposto (`ON DELETE RESTRICT`); `imdb_id` unico solo fra i da vedere (un film visto si può rimettere in lista come riga nuova); titolo, anno, locandina, regista e `genres` (array) presi da IMDb; note nostre; `watched` NULL = ancora da vedere (candidato all'estrazione) |
 | `picks` | storico delle estrazioni |
+| `sources` | le piattaforme streaming da mostrare sul film estratto: `provider_id` (id del provider IMDb), nome, accesa o spenta; l'API le carica alla prima richiesta e le tiene in memoria |
 | `draw_candidates` (view) | candidati all'estrazione equa: film da vedere con `user_watched` (film già visti del suo utente) e `weight` = `1 / (1 + user_watched)`; i filtri di genere e utente li aggiunge l'API, perché una view non prende parametri |
